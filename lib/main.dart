@@ -12,7 +12,9 @@ void main() async {
 
   runApp(
     MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => auth_provider.AuthProvider())],
+      providers: [
+        ChangeNotifierProvider(create: (_) => auth_provider.AuthProvider()),
+      ],
       child: const MyApp(),
     ),
   );

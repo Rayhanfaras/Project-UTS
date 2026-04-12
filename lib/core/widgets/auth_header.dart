@@ -24,10 +24,17 @@ class AuthHeader extends StatelessWidget {
             color: (iconColor ?? const Color(0xFF1565C0)).withOpacity(0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 48, color: iconColor ?? const Color(0xFF1565C0)),
+          child: Icon(
+            icon,
+            size: 48,
+            color: iconColor ?? const Color(0xFF1565C0),
+          ),
         ),
         const SizedBox(height: 20),
-        Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
         Text(
           subtitle,
