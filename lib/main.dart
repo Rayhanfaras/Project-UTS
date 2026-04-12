@@ -1,9 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
-import 'core/services/auth_provider.dart';
+import 'core/services/auth_provider.dart' as auth_provider;
 import 'app.dart';
 
 void main() async {
@@ -13,7 +12,7 @@ void main() async {
 
   runApp(
     MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => AuthProvider())],
+      providers: [ChangeNotifierProvider(create: (_) => auth_provider.AuthProvider())],
       child: const MyApp(),
     ),
   );
