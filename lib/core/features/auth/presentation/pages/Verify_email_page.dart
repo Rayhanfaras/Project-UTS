@@ -19,8 +19,8 @@ class VerifyEmailPage extends StatefulWidget {
 
 class _VerifyEmailPageState extends State<VerifyEmailPage> {
   Timer? _timer;
-  bool   _resendCooldown = false;
-  int    _countdown = 60;
+  bool _resendCooldown = false;
+  int _countdown = 60;
 
   @override
   void initState() {
@@ -38,7 +38,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   void _startPolling() {
     _timer = Timer.periodic(const Duration(seconds: 5), (_) async {
       if (!mounted) return;
-      final auth    = context.read<AuthProvider>();
+      final auth = context.read<AuthProvider>();
       final success = await auth.checkEmailVerified();
       if (success && mounted) {
         _timer?.cancel();
@@ -84,16 +84,20 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
             children: [
               // Widget reusable: AuthHeader
               const AuthHeader(
-                icon:      Icons.mark_email_unread_outlined,
-                title:     'Verifikasi Email Kamu',
-                subtitle:  'Kami sudah mengirim link verifikasi ke email di bawah ini.',
+                icon: Icons.mark_email_unread_outlined,
+                title: 'Verifikasi Email Kamu',
+                subtitle:
+                    'Kami sudah mengirim link verifikasi ke email di bawah ini.',
                 iconColor: Colors.orange,
               ),
               const SizedBox(height: 24),
 
               // Tampilkan email user
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(12),
@@ -101,21 +105,30 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 ),
                 child: Text(
                   user?.email ?? '-',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(height: 32),
 
               // Indikator polling
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const SizedBox(
-                  width: 16, height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: 12),
-                Text('Menunggu konfirmasi...',
-                  style: TextStyle(color: Colors.grey.shade600)),
-              ]),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    'Menunggu konfirmasi...',
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
               const SizedBox(height: 32),
 
               // Tombol kirim ulang dengan cooldown
