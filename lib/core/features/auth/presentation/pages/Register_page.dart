@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:email_validator/email_validator.dart';
 import '../providers/auth_provider.dart';
-import '../../../../widgets/custom_text_field.dart';
-import '../../../../widgets/auth_header.dart';
-import '../../../../widgets/loading_overlay.dart';
-import '../../../../widgets/custom_button.dart';
+import '../widgets/custom_text_field.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/loading_overlay.dart';
+import '../widgets/custom_button.dart';
 
 // TODO: Define AppRouter or import from routing configuration
 class AppRouter {

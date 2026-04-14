@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
 import '../providers/auth_provider.dart';
-import '../../../../widgets/auth_header.dart';
-import '../../../../widgets/custom_button.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/custom_button.dart';
 
 // TODO: Replace with your actual routing configuration
 class AppRouter {

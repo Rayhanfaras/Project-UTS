@@ -3,12 +3,12 @@ import 'package:provider/provider.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../providers/auth_provider.dart' as auth_provider;
-import '../../../../widgets/custom_text_field.dart';
-import '../../../../widgets/auth_header.dart';
-import '../../../../widgets/loading_overlay.dart';
-import '../../../../widgets/custom_button.dart';
-import '../../../../widgets/google_sign_in_button.dart';
-import '../../../../widgets/divider_with_text.dart';
+import '../widgets/custom_text_field.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/loading_overlay.dart';
+import '../widgets/custom_button.dart';
+import '../widgets/google_sign_in_button.dart';
+import '../widgets/divider_with_text.dart';
 
 // TODO: Replace with your actual routing configuration
 class AppRouter {
