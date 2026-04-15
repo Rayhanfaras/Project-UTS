@@ -4,12 +4,8 @@ import 'dart:async';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/custom_button.dart';
-
-// TODO: Replace with your actual routing configuration
-class AppRouter {
-  static const String login = '/login';
-  static const String dashboard = '/dashboard';
-}
+// Sesuaikan import AppRouter dengan lokasi aslimu
+import '../../../../core/routes/app_router.dart'; 
 
 class VerifyEmailPage extends StatefulWidget {
   const VerifyEmailPage({super.key});
@@ -34,41 +30,55 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     super.dispose();
   }
 
-  // Polling: cek setiap 5 detik apakah email sudah diverifikasi
+  // SOLUSI: Polling harus memaksa Firebase untuk 'Reload' data user
   void _startPolling() {
-    _timer = Timer.periodic(const Duration(seconds: 5), (_) async {
-      if (!mounted) return;
+    _timer = Timer.periodic(const Duration(seconds: 3), (_) async {
       final auth = context.read<AuthProvider>();
-      final success = await auth.checkEmailVerified();
-      if (success && mounted) {
+      
+      // 1. Paksa firebase untuk ambil data terbaru dari server
+      await auth.firebaseUser?.reload(); 
+      
+      // 2. Cek lagi statusnya setelah di-reload
+      if (auth.firebaseUser?.emailVerified ?? false) {
         _timer?.cancel();
-        Navigator.pushReplacementNamed(context, AppRouter.dashboard);
+        
+        // 3. Update status di AuthProvider supaya AuthGuard tahu user sudah valid
+        await auth.checkEmailVerified(); 
+        
+        if (mounted) {
+          // Pindah ke Dashboard
+          Navigator.pushReplacementNamed(context, AppRouter.dashboard);
+        }
       }
     });
   }
 
   Future<void> _resendEmail() async {
     if (_resendCooldown) return;
-    await context.read<AuthProvider>().resendVerificationEmail();
-
-    // Cooldown 60 detik sebelum bisa kirim lagi
-    setState(() {
-      _resendCooldown = true;
-      _countdown = 60;
-    });
-    Timer.periodic(const Duration(seconds: 1), (t) {
+    try {
+      await context.read<AuthProvider>().resendVerificationEmail();
       setState(() {
-        _countdown--;
+        _resendCooldown = true;
+        _countdown = 60;
       });
-      if (_countdown <= 0) {
-        t.cancel();
-        setState(() => _resendCooldown = false);
-      }
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Email verifikasi sudah dikirim ulang')),
-    );
+      Timer.periodic(const Duration(seconds: 1), (t) {
+        if (!mounted) { t.cancel(); return; }
+        setState(() {
+          _countdown--;
+        });
+        if (_countdown <= 0) {
+          t.cancel();
+          setState(() => _resendCooldown = false);
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Email verifikasi sudah dikirim ulang')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengirim email: $e')),
+      );
+    }
   }
 
   @override
@@ -82,22 +92,15 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Widget reusable: AuthHeader
               const AuthHeader(
                 icon: Icons.mark_email_unread_outlined,
                 title: 'Verifikasi Email Kamu',
-                subtitle:
-                    'Kami sudah mengirim link verifikasi ke email di bawah ini.',
+                subtitle: 'Kami sudah mengirim link verifikasi ke email di bawah ini. Silakan klik link tersebut lalu tunggu sebentar.',
                 iconColor: Colors.orange,
               ),
               const SizedBox(height: 24),
-
-              // Tampilkan email user
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(12),
@@ -105,49 +108,37 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 ),
                 child: Text(
                   user?.email ?? '-',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(height: 32),
-
-              // Indikator polling
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
+                  SizedBox(
+                    width: 20,
+                    height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Menunggu konfirmasi...',
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
+                  SizedBox(width: 12),
+                  Text('Mengecek status verifikasi...'),
                 ],
               ),
               const SizedBox(height: 32),
-
-              // Tombol kirim ulang dengan cooldown
               CustomButton(
                 label: _resendCooldown
-                    ? 'Kirim Ulang ($_countdown detik)'
+                    ? 'Kirim Ulang ($_countdown s)'
                     : 'Kirim Ulang Email',
                 variant: ButtonVariant.outlined,
                 onPressed: _resendCooldown ? null : _resendEmail,
               ),
               const SizedBox(height: 16),
-
-              // Tombol logout
               CustomButton(
-                label: 'Ganti Akun / Logout',
+                label: 'Logout / Ganti Akun',
                 variant: ButtonVariant.text,
-                onPressed: () {
-                  context.read<AuthProvider>().logout();
-                  Navigator.pushReplacementNamed(context, AppRouter.login);
+                onPressed: () async {
+                  await context.read<AuthProvider>().logout();
+                  if (mounted) Navigator.pushReplacementNamed(context, AppRouter.login);
                 },
               ),
             ],
