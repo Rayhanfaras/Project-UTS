@@ -44,6 +44,8 @@ class DioClient {
 
   Dio get dio => _dio;
 
+  static get instance => null;
+
   // Method untuk POST request
   Future<Response> post(
     String path, {
