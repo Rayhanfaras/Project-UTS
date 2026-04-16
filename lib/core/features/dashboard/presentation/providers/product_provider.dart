@@ -38,7 +38,7 @@ class ProductProvider extends ChangeNotifier {
         name: "Jersey Spain World Cup Away",
         price: 12000000,
         category: "Extra Large",
-        imageUrl: "",
+        imageUrl: "https://i.ibb.co/p6hhRdXN/lamine-yamal-spain-s-2026-world-cup-kit.jpg",
       ),
       ProductModel(
         id: 3,
