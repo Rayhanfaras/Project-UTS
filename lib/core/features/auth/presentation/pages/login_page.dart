@@ -118,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                     const AuthHeader(
                       icon: Icons.lock_person_rounded,
                       title: 'Selamat Datang',
-                      subtitle: 'Silakan masuk untuk mengakses Maduras\'s Jerseys',
+                      subtitle: 'Silakan masuk untuk mengakses Toko Sepatu Running',
                     ),
                     const SizedBox(height: 32),
                     CustomTextField(
