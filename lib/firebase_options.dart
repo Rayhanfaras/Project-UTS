@@ -41,50 +41,48 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDEbXGrdSdrIjAX-HiixlvIrUaKFumMQ7I',
-    appId: '1:276591760693:web:47a4b695990ea6e86ae87c',
-    messagingSenderId: '276591760693',
-    projectId: 'latihanfirebase-10990',
-    authDomain: 'latihanfirebase-10990.firebaseapp.com',
-    storageBucket: 'latihanfirebase-10990.firebasestorage.app',
-    measurementId: 'G-9XPHZCLYGL',
+    apiKey: 'AIzaSyAdPzsRWxO7kN72wSfCpX5pcIYBE1gfxg4',
+    appId: '1:782984344795:web:e05a419e61ee91822c08fe',
+    messagingSenderId: '782984344795',
+    projectId: 'toko-sepatu-running',
+    authDomain: 'toko-sepatu-running.firebaseapp.com',
+    storageBucket: 'toko-sepatu-running.firebasestorage.app',
+    measurementId: 'G-ML037V0QCM',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDP1NvzcdCLSgrc_Cgrlxr9b_zipVUkPKM',
-    appId: '1:276591760693:android:6f1ebba921000e856ae87c',
-    messagingSenderId: '276591760693',
-    projectId: 'latihanfirebase-10990',
-    storageBucket: 'latihanfirebase-10990.firebasestorage.app',
+    apiKey: 'AIzaSyDhP3XgYqxNcsHD0XfW73GnMcOemfSebsY',
+    appId: '1:782984344795:android:de92e573b0c99f7d2c08fe',
+    messagingSenderId: '782984344795',
+    projectId: 'toko-sepatu-running',
+    storageBucket: 'toko-sepatu-running.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAL77tV2EHOt809PBJo11XgmZRZiWeiCJ0',
-    appId: '1:276591760693:ios:645a2327092690df6ae87c',
-    messagingSenderId: '276591760693',
-    projectId: 'latihanfirebase-10990',
-    storageBucket: 'latihanfirebase-10990.firebasestorage.app',
-    iosClientId: '276591760693-a9vil7rnj0cfnlf5pmnnj21lka3qokm0.apps.googleusercontent.com',
+    apiKey: 'AIzaSyB_Jczjk0LsD9R9tPqp02bf8R-zKHRzEco',
+    appId: '1:782984344795:ios:0a943bbe435845d82c08fe',
+    messagingSenderId: '782984344795',
+    projectId: 'toko-sepatu-running',
+    storageBucket: 'toko-sepatu-running.firebasestorage.app',
     iosBundleId: 'com.example.appsmarketplace',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAL77tV2EHOt809PBJo11XgmZRZiWeiCJ0',
-    appId: '1:276591760693:ios:645a2327092690df6ae87c',
-    messagingSenderId: '276591760693',
-    projectId: 'latihanfirebase-10990',
-    storageBucket: 'latihanfirebase-10990.firebasestorage.app',
-    iosClientId: '276591760693-a9vil7rnj0cfnlf5pmnnj21lka3qokm0.apps.googleusercontent.com',
+    apiKey: 'AIzaSyB_Jczjk0LsD9R9tPqp02bf8R-zKHRzEco',
+    appId: '1:782984344795:ios:0a943bbe435845d82c08fe',
+    messagingSenderId: '782984344795',
+    projectId: 'toko-sepatu-running',
+    storageBucket: 'toko-sepatu-running.firebasestorage.app',
     iosBundleId: 'com.example.appsmarketplace',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDEbXGrdSdrIjAX-HiixlvIrUaKFumMQ7I',
-    appId: '1:276591760693:web:45e0143e3152c9916ae87c',
-    messagingSenderId: '276591760693',
-    projectId: 'latihanfirebase-10990',
-    authDomain: 'latihanfirebase-10990.firebaseapp.com',
-    storageBucket: 'latihanfirebase-10990.firebasestorage.app',
-    measurementId: 'G-WE9YC81HM7',
+    apiKey: 'AIzaSyAdPzsRWxO7kN72wSfCpX5pcIYBE1gfxg4',
+    appId: '1:782984344795:web:6fec3d79947f62a32c08fe',
+    messagingSenderId: '782984344795',
+    projectId: 'toko-sepatu-running',
+    authDomain: 'toko-sepatu-running.firebaseapp.com',
+    storageBucket: 'toko-sepatu-running.firebasestorage.app',
+    measurementId: 'G-R7T0EY794T',
   );
 }
