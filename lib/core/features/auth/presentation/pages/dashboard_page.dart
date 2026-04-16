@@ -38,7 +38,7 @@ class _DashboardPageState extends State<DashboardPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Madura\'s Jerseys', style: TextStyle(fontSize: 18)),
+            const Text('Toko Sepatu Running', style: TextStyle(fontSize: 18)),
             Text(
               'Halo, ${auth.firebaseUser?.displayName ?? 'User'}!',
               style: const TextStyle(

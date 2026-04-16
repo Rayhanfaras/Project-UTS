@@ -31,7 +31,7 @@ class ProductProvider extends ChangeNotifier {
         name: "Sepatu Ortus",
         price: 750000,
         category: "Running Recovery",
-        imageUrl: "https://i.ibb.co/Xx8Bp703/MOHON-TANYAKAN-TERLEBIH-DAHULU-KETERSEDIAAN-STOK.jpg",
+        imageUrl: "https://i.ibb.co.com/Xx8Bp703/MOHON-TANYAKAN-TERLEBIH-DAHULU-KETERSEDIAAN-STOK.jpg",
       ),
       
     ];
