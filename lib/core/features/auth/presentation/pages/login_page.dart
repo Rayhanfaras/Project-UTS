@@ -1,22 +1,15 @@
+import 'package:appsmarketplace/core/routes/app_router.dart';
+import 'package:appsmarketplace/core/services/auth_provider.dart'
+    as auth_provider;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:email_validator/email_validator.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../providers/auth_provider.dart' as auth_provider;
 import '../widgets/custom_text_field.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/loading_overlay.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/google_sign_in_button.dart';
 import '../widgets/divider_with_text.dart';
-
-// TODO: Replace with your actual routing configuration
-class AppRouter {
-  static const String login = '/login';
-  static const String register = '/register';
-  static const String verifyEmail = '/verify-email';
-  static const String dashboard = '/dashboard';
-}
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -43,164 +36,166 @@ class _LoginPageState extends State<LoginPage> {
     if (!_formKey.currentState!.validate()) return;
 
     final auth = context.read<auth_provider.AuthProvider>();
-    final ok = await auth.loginWithEmail(
+    final success = await auth.loginWithEmail(
       email: _emailCtrl.text.trim(),
       password: _passCtrl.text,
     );
 
+    // 🔥 TAMBAH INI
+    print("LOGIN SUCCESS: $success");
+    print("STATUS: ${auth.status}");
+    print("ERROR: ${auth.errorMessage}");
+
     if (!mounted) return;
-    _handleLoginResult(ok, auth);
+
+    if (success) {
+      // Menggunakan Future.microtask untuk memastikan navigasi aman dari konflik build
+      Future.microtask(() {
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, AppRouter.dashboard);
+        }
+      });
+    } else {
+      // Jika butuh verifikasi email
+      if (auth.status == auth_provider.AuthStatus.emailNotVerified) {
+        Future.microtask(() {
+          if (mounted) {
+            Navigator.pushReplacementNamed(context, AppRouter.verifyEmail);
+          }
+        });
+      } else {
+        _showError(auth.errorMessage ?? 'Login gagal');
+      }
+    }
   }
 
   /// Handler untuk login Google
   Future<void> _loginGoogle() async {
     final auth = context.read<auth_provider.AuthProvider>();
-    final ok = await auth.loginWithGoogle();
-    if (!mounted) return;
-    _handleLoginResult(ok, auth);
-  }
+    final success = await auth.loginWithGoogle();
 
-  /// Routing berdasarkan hasil login
-  void _handleLoginResult(bool ok, auth_provider.AuthProvider auth) {
-    if (ok) {
-      Navigator.pushReplacementNamed(context, AppRouter.dashboard);
-    } else if (auth.status == auth_provider.AuthStatus.emailNotVerified) {
-      Navigator.pushReplacementNamed(context, AppRouter.verifyEmail);
+    if (!mounted) return;
+
+    if (success) {
+      Future.microtask(() {
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, AppRouter.dashboard);
+        }
+      });
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(auth.errorMessage ?? 'Login gagal'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      _showError(auth.errorMessage ?? 'Login Google gagal');
     }
   }
 
-  void _showForgotPasswordDialog(BuildContext context) {
-    final ctrl = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Reset Password'),
-        content: CustomTextField(
-          label: 'Email',
-          hint: 'Email terdaftar',
-          controller: ctrl,
-          keyboardType: TextInputType.emailAddress,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              await FirebaseAuth.instance.sendPasswordResetEmail(
-                email: ctrl.text.trim(),
-              );
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('Kirim'),
-          ),
-        ],
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = context.watch<auth_provider.AuthProvider>().isLoading;
+    // Memantau status loading dari provider
+    final authWatch = context.watch<auth_provider.AuthProvider>();
+    final isLoading = authWatch.isLoading;
 
     return LoadingOverlay(
       isLoading: isLoading,
-      message: 'Masuk ke akun...',
+      message: 'Sedang masuk...',
       child: Scaffold(
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  const SizedBox(height: 32),
-                  const AuthHeader(
-                    icon: Icons.lock_open_outlined,
-                    title: 'Selamat Datang',
-                    subtitle: 'Masuk ke akun Anda untuk melanjutkan',
-                  ),
-                  const SizedBox(height: 32),
-                  CustomTextField(
-                    label: 'Email',
-                    hint: 'contoh@email.com',
-                    controller: _emailCtrl,
-                    keyboardType: TextInputType.emailAddress,
-                    prefixIcon: const Icon(Icons.email_outlined),
-                    validator: (v) {
-                      if (v?.isEmpty ?? true) return 'Email wajib diisi';
-                      if (!EmailValidator.validate(v!)) {
-                        return 'Format email salah';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  CustomTextField(
-                    label: 'Password',
-                    hint: 'Masukkan password',
-                    controller: _passCtrl,
-                    obscureText: !_showPass,
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _showPass ? Icons.visibility_off : Icons.visibility,
-                      ),
-                      onPressed: () => setState(() => _showPass = !_showPass),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    const AuthHeader(
+                      icon: Icons.lock_person_rounded,
+                      title: 'Selamat Datang',
+                      subtitle: 'Silakan masuk untuk mengakses marketplace',
                     ),
-                    validator: (v) =>
-                        (v?.isEmpty ?? true) ? 'Password wajib diisi' : null,
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => _showForgotPasswordDialog(context),
-                      child: const Text('Lupa Password?'),
+                    const SizedBox(height: 32),
+                    CustomTextField(
+                      label: 'Email',
+                      hint: 'Masukkan email anda',
+                      controller: _emailCtrl,
+                      keyboardType: TextInputType.emailAddress,
+                      prefixIcon: const Icon(Icons.email_outlined),
+                      validator: (v) {
+                        if (v == null || v.isEmpty)
+                          return 'Email tidak boleh kosong';
+                        if (!EmailValidator.validate(v))
+                          return 'Format email tidak valid';
+                        return null;
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  CustomButton(
-                    label: 'Masuk',
-                    onPressed: _loginEmail,
-                    isLoading: isLoading,
-                  ),
-                  const SizedBox(height: 20),
-                  const DividerWithText(text: 'atau masuk dengan'),
-                  const SizedBox(height: 20),
-                  GoogleSignInButton(
-                    onPressed: _loginGoogle,
-                    isLoading: isLoading,
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text('Belum punya akun? '),
-                      GestureDetector(
-                        onTap: () => Navigator.pushReplacementNamed(
-                          context,
-                          AppRouter.register,
+                    const SizedBox(height: 16),
+                    CustomTextField(
+                      label: 'Password',
+                      hint: 'Masukkan password anda',
+                      controller: _passCtrl,
+                      obscureText: !_showPass,
+                      prefixIcon: const Icon(Icons.lock_outline_rounded),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _showPass ? Icons.visibility_off : Icons.visibility,
                         ),
-                        child: const Text(
-                          'Daftar',
-                          style: TextStyle(
-                            color: Color(0xFF1565C0),
-                            fontWeight: FontWeight.bold,
+                        onPressed: () => setState(() => _showPass = !_showPass),
+                      ),
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? 'Password tidak boleh kosong'
+                          : null,
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          // TODO: Implementasi reset password dialog
+                        },
+                        child: const Text('Lupa Password?'),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    CustomButton(
+                      label: 'MASUK',
+                      onPressed: isLoading ? null : _loginEmail,
+                    ),
+                    const SizedBox(height: 24),
+                    const DividerWithText(text: 'Atau'),
+                    const SizedBox(height: 24),
+                    GoogleSignInButton(
+                      onPressed: isLoading ? null : _loginGoogle,
+                      isLoading: isLoading,
+                    ),
+                    const SizedBox(height: 32),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('Belum punya akun? '),
+                        GestureDetector(
+                          onTap: () {
+                            if (!isLoading) {
+                              Navigator.pushNamed(context, AppRouter.register);
+                            }
+                          },
+                          child: const Text(
+                            'Daftar Sekarang',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

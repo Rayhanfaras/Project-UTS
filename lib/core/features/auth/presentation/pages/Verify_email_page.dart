@@ -1,11 +1,11 @@
+import 'package:appsmarketplace/core/routes/app_router.dart';
+import 'package:appsmarketplace/core/services/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
-import '../providers/auth_provider.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/custom_button.dart';
-// Sesuaikan import AppRouter dengan lokasi aslimu
-import '../../../../routes/app_router.dart';
+
 
 class VerifyEmailPage extends StatefulWidget {
   const VerifyEmailPage({super.key});
@@ -21,6 +21,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   @override
   void initState() {
     super.initState();
+    // Memulai pengecekan otomatis setiap 3 detik
     _startPolling();
   }
 
@@ -30,7 +31,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     super.dispose();
   }
 
-  // SOLUSI: Polling harus memaksa Firebase untuk 'Reload' data user
+  // Logika Polling untuk mengecek status verifikasi tanpa mengubah UI
   void _startPolling() {
     _timer = Timer.periodic(const Duration(seconds: 3), (_) async {
       final auth = context.read<AuthProvider>();
@@ -38,15 +39,15 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
       // 1. Paksa firebase untuk ambil data terbaru dari server
       await auth.firebaseUser?.reload();
 
-      // 2. Cek lagi statusnya setelah di-reload
+      // 2. Cek apakah statusnya sudah verified
       if (auth.firebaseUser?.emailVerified ?? false) {
         _timer?.cancel();
 
-        // 3. Update status di AuthProvider supaya AuthGuard tahu user sudah valid
-        await auth.checkEmailVerified();
+        // 3. Jalankan verifikasi ke backend (Step 8) agar status provider jadi authenticated
+        final success = await auth.checkEmailVerified();
 
-        if (mounted) {
-          // Pindah ke Dashboard
+        if (mounted && success) {
+          // 4. Pindah ke Dashboard jika semua valid
           Navigator.pushReplacementNamed(context, AppRouter.dashboard);
         }
       }
@@ -56,11 +57,14 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   Future<void> _resendEmail() async {
     if (_resendCooldown) return;
     try {
-      await context.read<AuthProvider>().resendVerificationEmail();
+      // Menggunakan fungsi kirim ulang dari provider
+      await context.read<AuthProvider>().firebaseUser?.sendEmailVerification();
+      
       setState(() {
         _resendCooldown = true;
         _countdown = 60;
       });
+      
       Timer.periodic(const Duration(seconds: 1), (t) {
         if (!mounted) {
           t.cancel();
@@ -74,6 +78,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
           setState(() => _resendCooldown = false);
         }
       });
+      
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Email verifikasi sudah dikirim ulang')),
       );
@@ -144,9 +149,11 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 label: 'Logout / Ganti Akun',
                 variant: ButtonVariant.text,
                 onPressed: () async {
+                  _timer?.cancel();
                   await context.read<AuthProvider>().logout();
-                  if (mounted)
+                  if (mounted) {
                     Navigator.pushReplacementNamed(context, AppRouter.login);
+                  }
                 },
               ),
             ],

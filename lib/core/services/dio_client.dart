@@ -44,7 +44,7 @@ class DioClient {
 
   Dio get dio => _dio;
 
-  static get instance => null;
+  static final DioClient instance = DioClient();
 
   // Method untuk POST request
   Future<Response> post(

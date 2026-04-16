@@ -1,7 +1,8 @@
+import 'package:appsmarketplace/core/services/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/auth_provider.dart';
+
 import '../../../dashboard/presentation/providers/product_provider.dart';
 
 class DashboardPage extends StatefulWidget {

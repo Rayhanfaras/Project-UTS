@@ -1,3 +1,4 @@
+import 'package:appsmarketplace/core/services/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,8 +8,6 @@ import '../features/auth/presentation/pages/Register_page.dart';
 import '../features/auth/presentation/pages/Verify_email_page.dart';
 import '../features/auth/presentation/pages/dashboard_page.dart';
 
-// Import Providers & Models
-import '../features/auth/presentation/providers/auth_provider.dart';
 import '../services/secure_storage.dart';
 
 class AppRouter {
