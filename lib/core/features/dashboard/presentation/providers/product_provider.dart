@@ -21,22 +21,35 @@ class ProductProvider extends ChangeNotifier {
 
   Future<void> fetchProducts() async {
     _status = ProductStatus.loading;
-    _error = null;
     notifyListeners();
 
-    try {
-      final response = await DioClient.instance.get(ApiConstants.products);
+    await Future.delayed(const Duration(seconds: 1)); // simulasi loading
 
-      final List<dynamic> data = response.data;
+    _products = [
+      ProductModel(
+        id: 1,
+        name: "Jersey Germany World Cup Home",
+        price: 750000,
+        category: "Large",
+        imageUrl: "",
+      ),
+      ProductModel(
+        id: 2,
+        name: "Jersey Spain World Cup Away",
+        price: 12000000,
+        category: "Extra Large",
+        imageUrl: "",
+      ),
+      ProductModel(
+        id: 3,
+        name: "Jersey Brazil World Cup Home",
+        price: 120000,
+        category: "Large",
+        imageUrl: "",
+      ),
+    ];
 
-      _products = data.map((e) => ProductModel.fromJson(e)).toList();
-
-      _status = ProductStatus.loaded;
-    } on DioException catch (e) {
-      _error = e.response?.data['message'] ?? 'Gagal memuat produk';
-      _status = ProductStatus.error;
-    }
-
+    _status = ProductStatus.loaded;
     notifyListeners();
   }
 
