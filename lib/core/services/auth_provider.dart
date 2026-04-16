@@ -88,7 +88,9 @@ class AuthProvider extends ChangeNotifier {
         return false;
       }
 
-      return await _verifyTokenToBackend();
+      _status = AuthStatus.authenticated;
+      notifyListeners();
+      return true;
     } on FirebaseAuthException catch (e) {
       _setError(_mapFirebaseError(e.code));
       return false;
@@ -115,7 +117,9 @@ class AuthProvider extends ChangeNotifier {
       final userCred = await _auth.signInWithCredential(credential);
       _firebaseUser = userCred.user;
 
-      return await _verifyTokenToBackend();
+      _status = AuthStatus.authenticated;
+      notifyListeners();
+      return true;
     } catch (e) {
       _setError('Gagal login Google: $e');
       return false;
@@ -136,7 +140,9 @@ class AuthProvider extends ChangeNotifier {
 
     if (refreshedUser!.emailVerified) {
       _firebaseUser = refreshedUser;
-      return await _verifyTokenToBackend();
+      _status = AuthStatus.authenticated;
+      notifyListeners();
+      return true;
     }
 
     return false;
@@ -162,28 +168,7 @@ class AuthProvider extends ChangeNotifier {
 
   // ================= VERIFY TOKEN KE BACKEND =================
   Future<bool> _verifyTokenToBackend() async {
-    try {
-      final firebaseToken = await _firebaseUser?.getIdToken();
-
-      final response = await DioClient.instance.post(
-        ApiConstants.verifyToken,
-        data: {'firebase_token': firebaseToken},
-      );
-
-      final data = response.data['data'] as Map<String, dynamic>;
-      final backendToken = data['access_token'] as String;
-
-      await SecureStorage().saveToken(backendToken);
-
-      _backendToken = backendToken;
-      _status = AuthStatus.authenticated;
-
-      notifyListeners();
-      return true;
-    } catch (e) {
-      _setError("Backend error: $e");
-      return false;
-    }
+    return true; // backend dimatikan sementara
   }
 
   // ================= ERROR HANDLER =================

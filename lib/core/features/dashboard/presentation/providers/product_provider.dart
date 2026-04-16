@@ -31,7 +31,7 @@ class ProductProvider extends ChangeNotifier {
         name: "Jersey Germany World Cup Home",
         price: 750000,
         category: "Large",
-        imageUrl: "",
+        imageUrl: "https://i.ibb.co/6JnYJxvk/Camiseta-Alemania-2026.jpg",
       ),
       ProductModel(
         id: 2,
