@@ -5,7 +5,7 @@ import '../providers/auth_provider.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/custom_button.dart';
 // Sesuaikan import AppRouter dengan lokasi aslimu
-import '../../../../core/routes/app_router.dart'; 
+import '../../../../routes/app_router.dart';
 
 class VerifyEmailPage extends StatefulWidget {
   const VerifyEmailPage({super.key});
@@ -34,17 +34,17 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   void _startPolling() {
     _timer = Timer.periodic(const Duration(seconds: 3), (_) async {
       final auth = context.read<AuthProvider>();
-      
+
       // 1. Paksa firebase untuk ambil data terbaru dari server
-      await auth.firebaseUser?.reload(); 
-      
+      await auth.firebaseUser?.reload();
+
       // 2. Cek lagi statusnya setelah di-reload
       if (auth.firebaseUser?.emailVerified ?? false) {
         _timer?.cancel();
-        
+
         // 3. Update status di AuthProvider supaya AuthGuard tahu user sudah valid
-        await auth.checkEmailVerified(); 
-        
+        await auth.checkEmailVerified();
+
         if (mounted) {
           // Pindah ke Dashboard
           Navigator.pushReplacementNamed(context, AppRouter.dashboard);
@@ -62,7 +62,10 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
         _countdown = 60;
       });
       Timer.periodic(const Duration(seconds: 1), (t) {
-        if (!mounted) { t.cancel(); return; }
+        if (!mounted) {
+          t.cancel();
+          return;
+        }
         setState(() {
           _countdown--;
         });
@@ -75,9 +78,9 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
         const SnackBar(content: Text('Email verifikasi sudah dikirim ulang')),
       );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengirim email: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal mengirim email: $e')));
     }
   }
 
@@ -95,7 +98,8 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
               const AuthHeader(
                 icon: Icons.mark_email_unread_outlined,
                 title: 'Verifikasi Email Kamu',
-                subtitle: 'Kami sudah mengirim link verifikasi ke email di bawah ini. Silakan klik link tersebut lalu tunggu sebentar.',
+                subtitle:
+                    'Kami sudah mengirim link verifikasi ke email di bawah ini. Silakan klik link tersebut lalu tunggu sebentar.',
                 iconColor: Colors.orange,
               ),
               const SizedBox(height: 24),
@@ -108,7 +112,10 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 ),
                 child: Text(
                   user?.email ?? '-',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const SizedBox(height: 32),
@@ -138,7 +145,8 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 variant: ButtonVariant.text,
                 onPressed: () async {
                   await context.read<AuthProvider>().logout();
-                  if (mounted) Navigator.pushReplacementNamed(context, AppRouter.login);
+                  if (mounted)
+                    Navigator.pushReplacementNamed(context, AppRouter.login);
                 },
               ),
             ],
