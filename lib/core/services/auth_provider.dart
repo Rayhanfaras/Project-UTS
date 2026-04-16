@@ -4,7 +4,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:appsmarketplace/core/constants/api_constants.dart';
 import 'package:appsmarketplace/core/services/dio_client.dart';
-import 'secure_storage.dart';
+import 'package:appsmarketplace/core/services/secure_storage.dart';
 
 enum AuthStatus {
   initial,
@@ -37,6 +37,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ================= REGISTER =================
   Future<bool> register({
     required String name,
     required String email,
@@ -49,6 +50,7 @@ class AuthProvider extends ChangeNotifier {
         email: email,
         password: password,
       );
+
       _firebaseUser = credential.user;
 
       await _firebaseUser?.updateDisplayName(name);
@@ -61,43 +63,12 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } on FirebaseAuthException catch (e) {
-      _errorMessage = e.message;
-      _status = AuthStatus.error;
-      notifyListeners();
+      _setError(e.message ?? 'Register gagal');
       return false;
     }
   }
 
-  Future<bool> loginAfterEmailVerification() async {
-    try {
-      _setLoading();
-
-      await _firebaseUser?.reload();
-      _firebaseUser = _auth.currentUser;
-
-      if (!(_firebaseUser?.emailVerified ?? false)) {
-        _status = AuthStatus.emailNotVerified;
-        notifyListeners();
-        return false;
-      }
-
-      final credential = await _auth.signInWithEmailAndPassword(
-        email: _tempEmail!,
-        password: _tempPassword!,
-      );
-      _firebaseUser = credential.user;
-      _tempEmail = null;
-      _tempPassword = null;
-
-      return await _verifyTokenToBackend();
-    } on FirebaseAuthException catch (e) {
-      _errorMessage = e.message;
-      _status = AuthStatus.error;
-      notifyListeners();
-      return false;
-    }
-  }
-
+  // ================= LOGIN EMAIL =================
   Future<bool> loginWithEmail({
     required String email,
     required String password,
@@ -108,6 +79,7 @@ class AuthProvider extends ChangeNotifier {
         email: email,
         password: password,
       );
+
       _firebaseUser = credential.user;
 
       if (!(_firebaseUser?.emailVerified ?? false)) {
@@ -123,25 +95,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> resendVerificationEmail() async {
-    await _firebaseUser?.sendEmailVerification();
-  }
-
-  Future<bool> checkEmailVerified() async {
-  await _firebaseUser?.reload();
-  _firebaseUser = _auth.currentUser;
-
-  if (_firebaseUser == null) {
-    _setError("User tidak ditemukan. Silakan login ulang.");
-    return false;
-  }
-
-  if (_firebaseUser!.emailVerified) {
-    return await _verifyTokenToBackend();
-  }
-  return false;
-}
-
+  // ================= LOGIN GOOGLE =================
   Future<bool> loginWithGoogle() async {
     _setLoading();
     try {
@@ -152,57 +106,61 @@ class AuthProvider extends ChangeNotifier {
       }
 
       final googleAuth = await googleUser.authentication;
+
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
+
       final userCred = await _auth.signInWithCredential(credential);
       _firebaseUser = userCred.user;
 
       return await _verifyTokenToBackend();
     } catch (e) {
-      _setError('Gagal login dengan Google: $e');
+      _setError('Gagal login Google: $e');
       return false;
     }
   }
 
+  // ================= CEK VERIF EMAIL =================
+  Future<bool> checkEmailVerified() async {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      _setError("User tidak ditemukan, login ulang");
+      return false;
+    }
+
+    await user.reload();
+    final refreshedUser = _auth.currentUser;
+
+    if (refreshedUser!.emailVerified) {
+      _firebaseUser = refreshedUser;
+      return await _verifyTokenToBackend();
+    }
+
+    return false;
+  }
+
+  // ================= RESEND EMAIL =================
+  Future<void> resendVerificationEmail() async {
+    await _firebaseUser?.sendEmailVerification();
+  }
+
+  // ================= LOGOUT =================
   Future<void> logout() async {
     await _auth.signOut();
     await _googleSignIn.signOut();
     await SecureStorage().deleteToken();
+
     _firebaseUser = null;
     _backendToken = null;
     _status = AuthStatus.unauthenticated;
+
     notifyListeners();
   }
 
-  void _setError(String message) {
-    _errorMessage = message;
-    _status = AuthStatus.error;
-    notifyListeners();
-  }
-
-  String _mapFirebaseError(String code) {
-    switch (code) {
-      case 'user-not-found':
-        return 'Akun tidak ditemukan.';
-      case 'wrong-password':
-        return 'Password salah.';
-      case 'invalid-credential':
-        return 'Email atau password tidak valid.';
-      case 'user-disabled':
-        return 'Akun telah dinonaktifkan.';
-      case 'too-many-requests':
-        return 'Terlalu banyak percobaan. Coba lagi nanti.';
-      case 'email-already-in-use':
-        return 'Email sudah terdaftar.';
-      case 'weak-password':
-        return 'Password terlalu lemah.';
-      default:
-        return 'Terjadi kesalahan. Silakan coba lagi.';
-    }
-  }
-
+  // ================= VERIFY TOKEN KE BACKEND =================
   Future<bool> _verifyTokenToBackend() async {
     try {
       final firebaseToken = await _firebaseUser?.getIdToken();
@@ -219,6 +177,7 @@ class AuthProvider extends ChangeNotifier {
 
       _backendToken = backendToken;
       _status = AuthStatus.authenticated;
+
       notifyListeners();
       return true;
     } catch (e) {
@@ -226,5 +185,26 @@ class AuthProvider extends ChangeNotifier {
       return false;
     }
   }
-  
+
+  // ================= ERROR HANDLER =================
+  void _setError(String message) {
+    _errorMessage = message;
+    _status = AuthStatus.error;
+    notifyListeners();
+  }
+
+  String _mapFirebaseError(String code) {
+    switch (code) {
+      case 'user-not-found':
+        return 'Akun tidak ditemukan';
+      case 'wrong-password':
+        return 'Password salah';
+      case 'invalid-credential':
+        return 'Email / password tidak valid';
+      case 'email-already-in-use':
+        return 'Email sudah digunakan';
+      default:
+        return 'Terjadi kesalahan';
+    }
+  }
 }

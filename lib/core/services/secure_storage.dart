@@ -1,24 +1,17 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorage {
-  // Inisialisasi storage
-  final FlutterSecureStorage _storage = const FlutterSecureStorage();
+  static const _storage = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+  );
 
-  // Kunci (key) untuk menyimpan token
-  static const String _tokenKey = 'jwt_token';
+  static const _keyToken = 'auth_token';
 
-  // Menyimpan token ke brankas
-  Future<void> saveToken(String token) async {
-    await _storage.write(key: _tokenKey, value: token);
-  }
+  Future<void> saveToken(String token) async =>
+      _storage.write(key: _keyToken, value: token);
 
-  // Mengambil token dari brankas
-  Future<String?> getToken() async {
-    return await _storage.read(key: _tokenKey);
-  }
+  Future<String?> getToken() async => _storage.read(key: _keyToken);
 
-  // Menghapus token (digunakan saat Logout)
-  Future<void> deleteToken() async {
-    await _storage.delete(key: _tokenKey);
-  }
+  Future<void> deleteToken() async => _storage.delete(key: _keyToken);
 }

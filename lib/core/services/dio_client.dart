@@ -1,65 +1,55 @@
+import 'package:appsmarketplace/core/constants/api_constants.dart';
 import 'package:appsmarketplace/core/services/secure_storage.dart';
 import 'package:dio/dio.dart';
-import '../constants/api_constants.dart';
+import 'package:flutter/material.dart';
 
 class DioClient {
-  final Dio _dio;
-  final SecureStorage _secureStorage = SecureStorage();
+  static Dio? _instance;
+  static final SecureStorage _storage = SecureStorage();
 
-  DioClient()
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: ApiConstants.baseUrl,
-          connectTimeout: const Duration(
-            milliseconds: ApiConstants.connectTimeout,
-          ),
-          receiveTimeout: const Duration(
-            milliseconds: ApiConstants.receiveTimeout,
-          ),
-          responseType: ResponseType.json,
-        ),
-      ) {
-    // Menambahkan Interceptor
-    _dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          // 1. Ambil token dari storage sebelum request dikirim
-          final token = await _secureStorage.getToken();
-
-          // 2. Jika token ada, tempelkan di Header
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
-          }
-          options.headers['Accept'] = 'application/json';
-
-          return handler.next(options); // Lanjutkan request
-        },
-        onError: (DioException e, handler) {
-          // Di sini nanti bisa ditambahkan logika jika token expired (Error 401)
-          return handler.next(e);
-        },
-      ),
-    );
+  static Dio get instance {
+    _instance ??= _createDio();
+    return _instance!;
   }
 
-  Dio get dio => _dio;
+  static Dio _createDio() {
+    final dio = Dio(BaseOptions(
+      baseUrl: ApiConstants.baseUrl,
+      connectTimeout: Duration(milliseconds: ApiConstants.connectTimeout),
+      receiveTimeout: Duration(milliseconds: ApiConstants.receiveTimeout),
+      headers: {'Content-Type': 'application/json'},
+    ));
 
-  static final DioClient instance = DioClient();
+    // 🔥 Logging
+    dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        debugPrint('[REQUEST] ${options.method} ${options.path}');
+        handler.next(options);
+      },
+      onResponse: (response, handler) {
+        debugPrint('[RESPONSE] ${response.statusCode}');
+        handler.next(response);
+      },
+      onError: (error, handler) async {
+        debugPrint('[ERROR] ${error.response?.statusCode}');
+        if (error.response?.statusCode == 401) {
+          await _storage.deleteToken();
+        }
+        handler.next(error);
+      },
+    ));
 
-  // Method untuk POST request
-  Future<Response> post(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    return await _dio.post(path, data: data, queryParameters: queryParameters);
-  }
+    // 🔥 Inject Token
+    dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        final token = await _storage.getToken();
+        if (token != null) {
+          options.headers['Authorization'] = 'Bearer $token';
+        }
+        handler.next(options);
+      },
+    ));
 
-  // Method untuk GET request
-  Future<Response> get(
-    String path, {
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    return await _dio.get(path, queryParameters: queryParameters);
+    return dio;
   }
 }

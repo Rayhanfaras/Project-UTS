@@ -6,7 +6,6 @@ import 'dart:async';
 import '../widgets/auth_header.dart';
 import '../widgets/custom_button.dart';
 
-
 class VerifyEmailPage extends StatefulWidget {
   const VerifyEmailPage({super.key});
   @override
@@ -36,20 +35,23 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     _timer = Timer.periodic(const Duration(seconds: 3), (_) async {
       final auth = context.read<AuthProvider>();
 
-      // 1. Paksa firebase untuk ambil data terbaru dari server
-      await auth.firebaseUser?.reload();
+      final currentUser = auth.firebaseUser;
 
-      // 2. Cek apakah statusnya sudah verified
-      if (auth.firebaseUser?.emailVerified ?? false) {
+      if (currentUser == null) return;
+
+      await currentUser.reload();
+
+      final refreshedUser = currentUser;
+
+      if (refreshedUser.emailVerified) {
         _timer?.cancel();
 
-        // 3. Jalankan verifikasi ke backend (Step 8) agar status provider jadi authenticated
-        final success = await auth.checkEmailVerified();
-
-        if (mounted && success) {
-          // 4. Pindah ke Dashboard jika semua valid
-          Navigator.pushReplacementNamed(context, AppRouter.dashboard);
-        }
+        // 🔥 update provider secara manual
+        auth.checkEmailVerified().then((success) {
+          if (mounted && success) {
+            Navigator.pushReplacementNamed(context, AppRouter.dashboard);
+          }
+        });
       }
     });
   }
@@ -59,12 +61,12 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     try {
       // Menggunakan fungsi kirim ulang dari provider
       await context.read<AuthProvider>().firebaseUser?.sendEmailVerification();
-      
+
       setState(() {
         _resendCooldown = true;
         _countdown = 60;
       });
-      
+
       Timer.periodic(const Duration(seconds: 1), (t) {
         if (!mounted) {
           t.cancel();
@@ -78,7 +80,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
           setState(() => _resendCooldown = false);
         }
       });
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Email verifikasi sudah dikirim ulang')),
       );
