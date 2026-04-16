@@ -45,7 +45,7 @@ class ProductProvider extends ChangeNotifier {
         name: "Jersey Brazil World Cup Home",
         price: 120000,
         category: "Large",
-        imageUrl: "",
+        imageUrl: "https://i.ibb.co/5DcX0Lv/Brazil-national-football-team-s-2026-FIFA-World-Cup-home-kit-designed-by-Nike.jpg",
       ),
     ];
 
